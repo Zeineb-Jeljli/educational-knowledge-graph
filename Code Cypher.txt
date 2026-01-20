@@ -1,0 +1,68 @@
+// Code complet et pro pour Knowledge Graph "Data Structures" – Reproduction de la Figure 2 du papier Meng & Guo (2025)
+// Zeineb Jeljli – Projet personnel – Décembre 2025
+
+// Supprimer l'ancien graph si besoin
+MATCH (n) OPTIONAL MATCH (n)-[r]-() DELETE n, r;
+
+// Nœud principal : Cours (bleu, grand)
+CREATE (course:Course {name: "Data Structures", level: "Course", color: "#1565C0", size: 40, fontSize: 20, fontWeight: "bold"});
+
+// Modules (vert, moyen)
+CREATE (basic:Module {name: "Basic Structures", level: "Module", color: "#2E7D32", size: 32, fontSize: 18});
+CREATE (advanced:Module {name: "Advanced Structures", level: "Module", color: "#2E7D32", size: 32, fontSize: 18});
+
+// Topics principaux (orange, moyen)
+CREATE (arrays:Topic {name: "Arrays", level: "Core Topic", color: "#EF6C00", size: 28, fontSize: 16});
+CREATE (linkedLists:Topic {name: "Linked Lists", level: "Core Topic", color: "#EF6C00", size: 28, fontSize: 16});
+CREATE (stacks:Topic {name: "Stacks", level: "Core Topic", color: "#EF6C00", size: 28, fontSize: 16});
+CREATE (queues:Topic {name: "Queues", level: "Core Topic", color: "#EF6C00", size: 28, fontSize: 16});
+CREATE (trees:Topic {name: "Trees", level: "Core Topic", color: "#EF6C00", size: 28, fontSize: 16});
+CREATE (graphs:Topic {name: "Graphs", level: "Core Topic", color: "#EF6C00", size: 28, fontSize: 16});
+
+// Subtopics (rouge, petit)
+CREATE (singleDim:Subtopic {name: "Single-dimensional Arrays", level: "Subtopic", color: "#C62828", size: 24, fontSize: 14});
+CREATE (multiDim:Subtopic {name: "Multi-dimensional Arrays", level: "Subtopic", color: "#C62828", size: 24, fontSize: 14});
+CREATE (singlyLinked:Subtopic {name: "Singly Linked Lists", level: "Subtopic", color: "#C62828", size: 24, fontSize: 14});
+CREATE (doublyLinked:Subtopic {name: "Doubly Linked Lists", level: "Subtopic", color: "#C62828", size: 24, fontSize: 14});
+CREATE (binaryTrees:Subtopic {name: "Binary Trees", level: "Subtopic", color: "#C62828", size: 24, fontSize: 14});
+CREATE (avlTrees:Subtopic {name: "AVL Trees", level: "Subtopic", color: "#C62828", size: 24, fontSize: 14});
+
+// Subtopics supplémentaires pour être fidèle à ta capture
+CREATE (arrayOps:Subtopic {name: "Array Operations", level: "Subtopic", color: "#C62828", size: 24, fontSize: 14});
+CREATE (binarySearchTree:Subtopic {name: "Binary Search Tree", level: "Subtopic", color: "#C62828", size: 24, fontSize: 14});
+CREATE (directedGraph:Subtopic {name: "Directed Graph", level: "Subtopic", color: "#C62828", size: 24, fontSize: 14});
+CREATE (graphTraversal:Subtopic {name: "Graph Traversal", level: "Subtopic", color: "#C62828", size: 24, fontSize: 14});
+
+// Relations hiérarchiques INCLUDES
+MATCH (course:Course {name: "Data Structures"}), (basic:Module {name: "Basic Structures"}), (advanced:Module {name: "Advanced Structures"})
+CREATE (course)-[:INCLUDES {color: "#424242", width: 3}]->(basic), 
+       (course)-[:INCLUDES {color: "#424242", width: 3}]->(advanced); // Relation renforcée pour Advanced
+
+MATCH (basic:Module {name: "Basic Structures"}), (arrays:Topic {name: "Arrays"}), (linkedLists:Topic {name: "Linked Lists"}), (stacks:Topic {name: "Stacks"}), (queues:Topic {name: "Queues"})
+CREATE (basic)-[:INCLUDES {color: "#424242", width: 2}]->(arrays), (basic)-[:INCLUDES {color: "#424242", width: 2}]->(linkedLists), (basic)-[:INCLUDES {color: "#424242", width: 2}]->(stacks), (basic)-[:INCLUDES {color: "#424242", width: 2}]->(queues);
+
+MATCH (advanced:Module {name: "Advanced Structures"}), (trees:Topic {name: "Trees"}), (graphs:Topic {name: "Graphs"})
+CREATE (advanced)-[:INCLUDES {color: "#424242", width: 2}]->(trees), (advanced)-[:INCLUDES {color: "#424242", width: 2}]->(graphs);
+
+MATCH (arrays:Topic {name: "Arrays"}), (singleDim:Subtopic {name: "Single-dimensional Arrays"}), (multiDim:Subtopic {name: "Multi-dimensional Arrays"}), (arrayOps:Subtopic {name: "Array Operations"})
+CREATE (arrays)-[:INCLUDES {color: "#424242", width: 1}]->(singleDim), (arrays)-[:INCLUDES {color: "#424242", width: 1}]->(multiDim), (arrays)-[:INCLUDES {color: "#424242", width: 1}]->(arrayOps);
+
+MATCH (linkedLists:Topic {name: "Linked Lists"}), (singlyLinked:Subtopic {name: "Singly Linked Lists"}), (doublyLinked:Subtopic {name: "Doubly Linked Lists"})
+CREATE (linkedLists)-[:INCLUDES {color: "#424242", width: 1}]->(singlyLinked), (linkedLists)-[:INCLUDES {color: "#424242", width: 1}]->(doublyLinked);
+
+MATCH (trees:Topic {name: "Trees"}), (binaryTrees:Subtopic {name: "Binary Trees"}), (avlTrees:Subtopic {name: "AVL Trees"}), (binarySearchTree:Subtopic {name: "Binary Search Tree"})
+CREATE (trees)-[:INCLUDES {color: "#424242", width: 1}]->(binaryTrees), (trees)-[:INCLUDES {color: "#424242", width: 1}]->(avlTrees), (trees)-[:INCLUDES {color: "#424242", width: 1}]->(binarySearchTree);
+
+MATCH (graphs:Topic {name: "Graphs"}), (directedGraph:Subtopic {name: "Directed Graph"}), (graphTraversal:Subtopic {name: "Graph Traversal"})
+CREATE (graphs)-[:INCLUDES {color: "#424242", width: 1}]->(directedGraph), (graphs)-[:INCLUDES {color: "#424242", width: 1}]->(graphTraversal);
+
+// Relation prérequis
+MATCH (linkedLists:Topic {name: "Linked Lists"}), (trees:Topic {name: "Trees"})
+CREATE (linkedLists)-[:PREREQUISITE_FOR {color: "#D50000", width: 4, style: "dashed"}]->(trees);
+
+// Noms sur flèches
+MATCH ()-[r:INCLUDES]->()
+SET r.label = "INCLUDES", r.caption = "INCLUDES", r.fontSize = 16, r.fontWeight = "bold";
+
+MATCH ()-[r:PREREQUISITE_FOR]->()
+SET r.label = "PREREQUISITE_FOR", r.caption = "PREREQUISITE_FOR", r.fontSize = 16, r.fontWeight = "bold";
